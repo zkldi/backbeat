@@ -30,7 +30,7 @@ pub(crate) fn runtime() -> &'static tokio::runtime::Runtime {
 pub(crate) fn BLOCK<F: Future>(fut: F) -> F::Output {
 	let block = || {
 		let _guard = runtime().enter();
-		futures_lite::future::block_on(fut)
+		futures_lite::future::block_on(tokio::task::unconstrained(fut))
 	};
 	// Only our own workers need a replacement while blocked; callers may use any executor.
 	if STORE_THREAD.get() {
