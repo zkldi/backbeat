@@ -48,14 +48,6 @@ jobs:
               with:
                   key: app-linux-x86-64
 
-            - name: Install cargo-binstall
-              uses: taiki-e/install-action@b6b84cf49ebfe0176417bdce007c624f0db37f20 # v2.86.2
-              with:
-                  tool: cargo-binstall@1.21.1
-
-            - name: Install SQLx CLI
-              run: cargo binstall --no-confirm --version '=0.9.0' sqlx-cli
-
             - name: Install Bun
               uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
 
