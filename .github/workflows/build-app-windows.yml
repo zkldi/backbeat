@@ -48,10 +48,16 @@ jobs:
                   cl /nologo /O2 /MD /c /DSQLITE_ENABLE_COLUMN_METADATA /DSQLITE_ENABLE_FTS5 /DSQLITE_THREADSAFE=1 /DSQLITE_USE_URI=1 target\package-sqlite\sqlite-amalgamation-3460000\sqlite3.c /Fotarget\package-sqlite\sqlite3.obj || exit /b 1
                   lib /nologo /OUT:target\package-sqlite\lib\sqlite3.lib target\package-sqlite\sqlite3.obj || exit /b 1
 
-            - name: Install SQLx CLI
+            - name: Install unzip for cargo-binstall
+              run: choco install unzip -y
+
+            - name: Install cargo-binstall
               uses: taiki-e/install-action@b6b84cf49ebfe0176417bdce007c624f0db37f20 # v2.86.2
               with:
-                  tool: sqlx-cli@0.9.0
+                  tool: cargo-binstall@1.21.1
+
+            - name: Install SQLx CLI
+              run: cargo binstall --no-confirm --version '=0.9.0' sqlx-cli
 
             - name: Install Bun
               uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
