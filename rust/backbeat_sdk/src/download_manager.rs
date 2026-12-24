@@ -245,6 +245,7 @@ pub(crate) struct DownloadManager {
 
 struct ManagerInner {
 	inflight: DashMap<DataId, Slot>,
+	installs: Semaphore,
 	requests: Arc<RequestScheduler>,
 	request_limit: usize,
 	buffer_bytes: Arc<Semaphore>,
@@ -392,6 +393,7 @@ impl DownloadManager {
 		Self {
 			inner: Arc::new(ManagerInner {
 				inflight: DashMap::new(),
+				installs: Semaphore::new(request_limit),
 				requests: Arc::new(RequestScheduler::new(request_limit)),
 				request_limit,
 				buffer_bytes: Arc::new(Semaphore::new(buffer_permits)),
@@ -946,6 +948,7 @@ async fn download_chart(
 	let key: DataId = chart_id.clone().into();
 	cancel.check_store().map_err(StoreError::shared)?;
 
+	let _install = store.download_mgr.inner.installs.acquire().await.unwrap();
 	let permit = store.download_mgr.inner.requests.acquire_manifest().await;
 
 	if store
@@ -1007,6 +1010,7 @@ async fn download_bundle(
 
 	cancel.check_store().map_err(StoreError::shared)?;
 
+	let _install = store.download_mgr.inner.installs.acquire().await.unwrap();
 	let permit = store.download_mgr.inner.requests.acquire_manifest().await;
 
 	if store
