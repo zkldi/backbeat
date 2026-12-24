@@ -402,7 +402,6 @@ impl DownloadManager {
 		}
 	}
 
-
 	pub(crate) async fn acquire_buffer_budget(&self, bytes: usize) -> Result<OwnedSemaphorePermit> {
 		let permits = (bytes as u64)
 			.div_ceil(BUFFER_PERMIT_BYTES)
@@ -949,7 +948,13 @@ async fn download_chart(
 	let key: DataId = chart_id.clone().into();
 	cancel.check_store().map_err(StoreError::shared)?;
 
-	let _install = store.download_mgr.inner.installs.acquire().await.expect("semaphore ain't closed lad");
+	let _install = store
+		.download_mgr
+		.inner
+		.installs
+		.acquire()
+		.await
+		.expect("semaphore ain't closed lad");
 	let permit = store.download_mgr.inner.requests.acquire_manifest().await;
 
 	if store
@@ -1011,7 +1016,13 @@ async fn download_bundle(
 
 	cancel.check_store().map_err(StoreError::shared)?;
 
-	let _install = store.download_mgr.inner.installs.acquire().await.expect("semaphore ain't closed lad");
+	let _install = store
+		.download_mgr
+		.inner
+		.installs
+		.acquire()
+		.await
+		.expect("semaphore ain't closed lad");
 	let permit = store.download_mgr.inner.requests.acquire_manifest().await;
 
 	if store
